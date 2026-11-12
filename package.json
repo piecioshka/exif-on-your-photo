@@ -32,10 +32,12 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "ci": "npm run format:check && npm test",
+    "e2e": "playwright test",
+    "ci": "npm run format:check && npm test && npm run e2e",
     "prepare": "husky"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.0",
     "electron": "^44.5.1",
     "electron-builder": "^26.15.3",
     "husky": "^9.1.7",
