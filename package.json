@@ -28,6 +28,7 @@
     "build:win": "npm run build-info && electron-builder --win",
     "build:linux": "npm run build-info && electron-builder --linux",
     "build": "npm run build-info && electron-builder --mac --win --linux",
+    "install:app": "./scripts/install-app.sh",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
