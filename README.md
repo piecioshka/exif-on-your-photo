@@ -29,12 +29,15 @@ Drop a batch of photos, pick a typeface and save copies with focal length, apert
 - 🎚️ Caption size and JPEG quality are yours to set
 - 🗂️ Takes a whole batch at once, every photo with its own preview
 - 💾 Writes to a `WITH_EXIF` directory next to the originals, which stay untouched
+- 🧹 Uninstalls itself from the settings _(app, settings and caches go to the Trash in one folder)_
 - 🔌 Works entirely offline _(nothing is uploaded, no account, no telemetry)_
 - 🛡️ Sandboxed renderer with no access to Node.js
 
 ## Screenshots 📸
 
 ![The empty state, waiting for photos](./screenshots/preview-empty.png)
+
+![Settings with the data locations, Uninstall and About](./screenshots/settings.png)
 
 [Watch the 30 second demo](./demo/demo.mp4) to see a batch go through every typeface, a caption size change and a save.
 
