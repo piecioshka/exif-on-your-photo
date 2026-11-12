@@ -13,6 +13,10 @@ const versionArgument = process.argv.find((argument) =>
 contextBridge.exposeInMainWorld("photoApi", {
   version: versionArgument ? versionArgument.split("=")[1] : "",
 
+  // The top bar leaves room for the window buttons, which sit on the left
+  // on macOS and on the right elsewhere.
+  platform: process.platform,
+
   /**
    * @param {File} file
    * @returns {Promise<{ focalLength: number | null, fNumber: number | null, exposureTime: string | null, iso: number | null } | null>}
@@ -41,4 +45,29 @@ contextBridge.exposeInMainWorld("photoApi", {
    * @returns {Promise<void>}
    */
   revealPhoto: (target) => ipcRenderer.invoke("photo:reveal", target),
+
+  /**
+   * @returns {Promise<{ version: string, build: string | null, canUninstall: boolean }>}
+   */
+  appInfo: () => ipcRenderer.invoke("app:info"),
+
+  /**
+   * Every place the app leaves on this computer that exists right now.
+   *
+   * @returns {Promise<Array<{ path: string, display: string }>>}
+   */
+  locations: () => ipcRenderer.invoke("app:locations"),
+
+  /**
+   * @param {string} target a path returned by locations(); anything else is refused
+   * @returns {Promise<boolean>}
+   */
+  revealLocation: (target) => ipcRenderer.invoke("app:reveal-location", target),
+
+  /**
+   * Asks for confirmation, moves the app with its data to the Trash and quits.
+   *
+   * @returns {Promise<boolean>} false when the dialog was cancelled
+   */
+  uninstall: () => ipcRenderer.invoke("app:uninstall"),
 });

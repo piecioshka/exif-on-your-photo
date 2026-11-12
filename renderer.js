@@ -25,8 +25,7 @@ const SUPPORTED_DIMENSIONS = {
   FullHD: "1920x1280",
 };
 
-const MAX_THUMB_WIDTH = 200;
-const MAX_THUMB_HEIGHT = 200;
+const ROUTES = ["photos", "settings"];
 
 // Loaded by index.html before this file (see lib/photo-text.js).
 const { caption, countPhotos, describeError, directoryOf, qualityFromPercent } =
@@ -158,17 +157,7 @@ function fillCanvas(canvas, img) {
   canvas.width = width;
   canvas.height = height;
   canvas.getContext("2d").scale(width / img.width, height / img.height);
-
-  if (img.width > img.height) {
-    canvas.style.width = `${MAX_THUMB_WIDTH}px`;
-    canvas.style.height = `${(img.height * MAX_THUMB_WIDTH) / img.width}px`;
-  } else if (img.width < img.height) {
-    canvas.style.height = `${MAX_THUMB_HEIGHT}px`;
-    canvas.style.width = `${(img.width * MAX_THUMB_HEIGHT) / img.height}px`;
-  } else {
-    canvas.style.width = `${MAX_THUMB_WIDTH}px`;
-    canvas.style.height = `${MAX_THUMB_HEIGHT}px`;
-  }
+  // The preview size comes from the stylesheet (see ".thumb canvas").
   ctx.drawImage(img, 0, 0);
 }
 
@@ -259,8 +248,112 @@ function setupVersion($version) {
   if (!version) {
     return;
   }
-  $version.textContent = `v${version}`;
+  $version.textContent = version;
   $version.title = `EXIF on your photo ${version}`;
+}
+
+/**
+ * The window buttons sit on the left on macOS and on the right elsewhere;
+ * the top bar keeps that corner free.
+ */
+function setupPlatform() {
+  const isMac = window.photoApi.platform === "darwin";
+  document.body.classList.add(isMac ? "platform-mac" : "platform-other");
+}
+
+// A desktop app does not walk its controls with Tab like a web page.
+function disableTabNavigation() {
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Tab") {
+      event.preventDefault();
+    }
+  });
+}
+
+/**
+ * @returns {string} the view named in the address, "photos" by default
+ */
+function currentRoute() {
+  const route = location.hash.replace(/^#/, "");
+  return ROUTES.includes(route) ? route : ROUTES[0];
+}
+
+/**
+ * Settings are a view with its own route (#settings), not a modal.
+ */
+function setupRouting() {
+  const $views = document.querySelectorAll("[data-view]");
+  const $links = document.querySelectorAll("[data-route]");
+
+  function showRoute() {
+    const route = currentRoute();
+    $views.forEach(($view) => {
+      $view.classList.toggle("hide", $view.dataset.view !== route);
+    });
+    $links.forEach(($link) => {
+      if ($link.dataset.route === route) {
+        $link.setAttribute("aria-current", "page");
+      } else {
+        $link.removeAttribute("aria-current");
+      }
+    });
+    if (route === "settings") {
+      renderLocations();
+    }
+  }
+
+  window.addEventListener("hashchange", showRoute);
+  showRoute();
+}
+
+/**
+ * One row per place the app leaves on disk, each with its own Finder button.
+ */
+async function renderLocations() {
+  const $list = document.querySelector("#locations-list");
+  const locations = await window.photoApi.locations();
+  removeAllElements($list);
+
+  locations.forEach((item) => {
+    const $row = document.createElement("li");
+    $row.classList.add("locations__row");
+    const $path = document.createElement("span");
+    $path.classList.add("locations__path");
+    $path.textContent = item.display;
+    $path.title = item.display;
+    const $reveal = document.createElement("button");
+    $reveal.classList.add("button");
+    $reveal.type = "button";
+    $reveal.textContent = "Show in Finder";
+    $reveal.addEventListener("click", () => {
+      window.photoApi.revealLocation(item.path);
+    });
+    $row.append($path, $reveal);
+    $list.append($row);
+  });
+}
+
+async function setupSettings() {
+  const $uninstall = document.querySelector("#uninstall-button");
+  const $hint = document.querySelector("#uninstall-hint");
+  const $aboutVersion = document.querySelector("#about-version");
+  const $aboutBuild = document.querySelector("#about-build");
+
+  const info = await window.photoApi.appInfo();
+  $aboutVersion.textContent = info.version;
+  $aboutBuild.textContent = info.build ?? "unknown";
+  $uninstall.disabled = !info.canUninstall;
+  $hint.classList.toggle("hide", info.canUninstall);
+
+  $uninstall.addEventListener("click", async () => {
+    $uninstall.disabled = true;
+    try {
+      await window.photoApi.uninstall();
+    } finally {
+      // Still here: the dialog was cancelled or the move failed.
+      $uninstall.disabled = false;
+    }
+  });
 }
 
 function main() {
@@ -277,7 +370,11 @@ function main() {
   const $dimensions = document.querySelector("#dimensions-select");
   const $version = document.querySelector("#app-version");
 
+  setupPlatform();
+  disableTabNavigation();
   setupVersion($version);
+  setupRouting();
+  setupSettings();
   setupImageQuality($quality);
   setupFontSize($fontSize);
   setupSelect($fontFamily, SUPPORTED_FONTS, (selectedValue) => {
@@ -291,7 +388,6 @@ function main() {
     location.reload();
   });
 
-  // The dropzone is a <button>, so Enter and Space open the picker too.
   $dropContainer.addEventListener("click", () => {
     $input.click();
   });
@@ -349,7 +445,10 @@ function main() {
 
     const quality = readQuality($quality);
 
+    const idleLabel = $saveButton.textContent;
     $saveButton.disabled = true;
+    $saveButton.setAttribute("aria-busy", "true");
+    $saveButton.textContent = "Saving photos\u2026";
     $revealButton.classList.add("hide");
     setStatus($saveStatus, `Saving ${countPhotos(images.length)}\u2026`);
 
@@ -358,6 +457,8 @@ function main() {
     );
 
     $saveButton.disabled = false;
+    $saveButton.removeAttribute("aria-busy");
+    $saveButton.textContent = idleLabel;
 
     const saved = results.filter((result) => result.status === "fulfilled");
     const failed = results.filter((result) => result.status === "rejected");

@@ -15,6 +15,7 @@ files:
   - styles.css
   - lib/**/*
   - icons/app-icon.png
+  - icons/select-arrow.svg
   - "!**/*.test.js"
   - "!**/*.spec.js"
 
