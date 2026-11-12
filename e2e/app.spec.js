@@ -54,6 +54,33 @@ test("the top bar is 40 px high and shows the version on every view", async () =
   await expect(page.locator("#app-version")).toHaveText(`v${version}`);
 });
 
+test("centers everything in the top bar vertically", async () => {
+  const { page } = launched;
+
+  for (const route of ["Photos", "Settings"]) {
+    await page.getByRole("link", { name: route }).click();
+    const offsets = await page.evaluate(() => {
+      const bar = document.querySelector(".topbar").getBoundingClientRect();
+      const middle = bar.top + bar.height / 2;
+      return [...document.querySelectorAll(".topbar > *, .topbar__nav > *")]
+        .map((element) => ({ element, box: element.getBoundingClientRect() }))
+        .filter(({ box }) => box.width > 0 && box.height > 0)
+        .map(({ element, box }) => ({
+          name: element.id || element.className || element.tagName,
+          offset: Math.abs(box.top + box.height / 2 - middle),
+        }));
+    });
+    // The app name, the version, the navigation and both of its links.
+    expect(offsets.length).toBeGreaterThanOrEqual(5);
+    for (const { name, offset } of offsets) {
+      expect(
+        offset,
+        `${name} is off the middle of the top bar on ${route}`,
+      ).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
 test("settings is a view with Data, Uninstall and About at the bottom", async () => {
   const { page } = launched;
 
