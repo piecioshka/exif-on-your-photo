@@ -50,7 +50,7 @@ The renderer runs sandboxed without Node.js: everything that touches the disk go
 
 ## User interface
 
-- The top bar is 40 px high, replaces the system title bar (`titleBarStyle: "hidden"`) and is the same on every view. The version sits right after the app name.
+- The top bar is 40 px high, replaces the system title bar (`titleBarStyle: "hidden"`) and is the same on every view. The version sits right after the app name and always carries the `v` prefix (`v1.0.2`), here and in Settings > About.
 - Settings is a view with its own route (`#settings`), not a modal. Its last three sections are Data, Uninstall and About.
 - Uninstall only works in the packaged app on macOS. It asks in a native dialog, moves the app with its data to the Trash in one dated folder and quits. Elsewhere the button is disabled.
 - Show in Finder accepts only the paths the app listed itself, and for photos only the files saved in the current run.

@@ -34,7 +34,8 @@ test("the top bar is 40 px high and shows the version on every view", async () =
   const onPhotos = await $topbar.boundingBox();
   expect(onPhotos.y).toBe(0);
   expect(onPhotos.height).toBe(40);
-  await expect(page.locator("#app-version")).toHaveText(version);
+  await expect(page.locator("#app-version")).toHaveText(`v${version}`);
+  await expect(page.locator("#app-version")).toHaveText(/^v\d+\.\d+\.\d+/);
   await expect(page.locator("h1")).toHaveCount(1);
 
   // The version sits right after the app name, on the left side of the bar.
@@ -50,7 +51,7 @@ test("the top bar is 40 px high and shows the version on every view", async () =
   await page.getByRole("link", { name: "Settings" }).click();
   await expect(page.locator("#settings-view")).toBeVisible();
   expect(await $topbar.boundingBox()).toEqual(onPhotos);
-  await expect(page.locator("#app-version")).toHaveText(version);
+  await expect(page.locator("#app-version")).toHaveText(`v${version}`);
 });
 
 test("settings is a view with Data, Uninstall and About at the bottom", async () => {
@@ -65,7 +66,8 @@ test("settings is a view with Data, Uninstall and About at the bottom", async ()
     "About",
   ]);
 
-  await expect(page.locator("#about-version")).toHaveText(version);
+  await expect(page.locator("#about-version")).toHaveText(`v${version}`);
+  await expect(page.locator("#about-version")).toHaveText(/^v\d+\.\d+\.\d+/);
   await expect(page.locator("#about-build")).toHaveText(
     /^[0-9a-f]{7,} \(\d{4}-\d{2}-\d{2} \d{2}:\d{2}\)$/,
   );

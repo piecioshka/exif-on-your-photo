@@ -248,8 +248,8 @@ function setupVersion($version) {
   if (!version) {
     return;
   }
-  $version.textContent = version;
-  $version.title = `EXIF on your photo ${version}`;
+  $version.textContent = `v${version}`;
+  $version.title = `EXIF on your photo v${version}`;
 }
 
 /**
@@ -340,7 +340,7 @@ async function setupSettings() {
   const $aboutBuild = document.querySelector("#about-build");
 
   const info = await window.photoApi.appInfo();
-  $aboutVersion.textContent = info.version;
+  $aboutVersion.textContent = `v${info.version}`;
   $aboutBuild.textContent = info.build ?? "unknown";
   $uninstall.disabled = !info.canUninstall;
   $hint.classList.toggle("hide", info.canUninstall);
