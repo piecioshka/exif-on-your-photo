@@ -10,3 +10,5 @@ npm-debug.log*
 tmp/
 
 dist/
+# Written by scripts/build-info.js before packaging.
+build-info.json
