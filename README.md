@@ -19,6 +19,8 @@ Drop a batch of photos, pick a typeface and save copies with focal length, apert
 
 </div>
 
+![EXIF on your photo: burn your camera settings onto the photo](docs/banner.png)
+
 ![Three photos with their shooting settings burned in](./docs/screenshots/preview.png)
 
 ## Features ✨
