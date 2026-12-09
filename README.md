@@ -19,7 +19,7 @@ Drop a batch of photos, pick a typeface and save copies with focal length, apert
 
 </div>
 
-![Three photos with their shooting settings burned in](./screenshots/preview.png)
+![Three photos with their shooting settings burned in](./docs/screenshots/preview.png)
 
 ## Features ✨
 
@@ -35,11 +35,13 @@ Drop a batch of photos, pick a typeface and save copies with focal length, apert
 
 ## Screenshots 📸
 
-![The empty state, waiting for photos](./screenshots/preview-empty.png)
+![The empty state, waiting for photos](./docs/screenshots/preview-empty.png)
 
-![Settings with the data locations, Uninstall and About](./screenshots/settings.png)
+![Settings with the data locations, Uninstall and About](./docs/screenshots/settings.png)
 
-[Watch the 30 second demo](./demo/demo.mp4) to see a batch go through every typeface, a caption size change and a save.
+[![Demo: a batch of three photos with the caption burned in, saved to WITH_EXIF](./docs/demo-poster.png)](./docs/demo.mp4)
+
+[Watch the 30 second demo](./docs/demo.mp4) to see a batch go through every typeface, a caption size change and a save.
 
 ## Requirements 💻
 

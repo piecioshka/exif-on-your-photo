@@ -64,7 +64,7 @@ The end-to-end tests never show a window: the helper sets `EXIF_ON_YOUR_PHOTO_HE
 
 ## Screenshots
 
-`npm run screenshots` starts the app the same hidden way and writes `screenshots/*.png`. Everything in them is made up: the photos are drawn on a canvas, the EXIF values and the paths in Settings are stubbed.
+`npm run screenshots` starts the app the same hidden way and writes `docs/screenshots/*.png`. Everything in them is made up: the photos are drawn on a canvas, the EXIF values and the paths in Settings are stubbed.
 
 ## CI
 

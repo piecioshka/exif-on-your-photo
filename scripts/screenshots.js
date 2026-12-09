@@ -9,7 +9,7 @@ const path = require("node:path");
 const { ROOT, launch } = require("../e2e/helpers.js");
 
 const PHOTOS_DIR = path.join(ROOT, "tmp", "screenshots", "photos");
-const OUTPUT_DIR = path.join(ROOT, "screenshots");
+const OUTPUT_DIR = path.join(ROOT, "docs", "screenshots");
 const WIDTH = 900;
 
 const PHOTOS = [
@@ -123,7 +123,7 @@ async function shoot(app, page, name, height) {
   await resize(app, height);
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(OUTPUT_DIR, name) });
-  console.log(`Saved screenshots/${name}`);
+  console.log(`Saved docs/screenshots/${name}`);
 }
 
 async function main() {
